@@ -10,15 +10,28 @@ use Maize\Markable\Models\Like;
 
 final class LikePostAction
 {
-    public function execute(Post $post, User $user): array
+    public function execute(Post $post, User $user): bool
     {
-        $result = Like::toggle($post, $user);
-        if ($result instanceof Mark) {
-            $post->user->notify(new NewLikeNotification($user, $post));
+        $liked = Like::toggle($post, $user) instanceof Mark;
+        if ($liked && $post->user_id !== $user->id) {
+            $this->notifyOwner($post, $user);
+        }
 
-            return ['message' => 'Post liked successfully.'];
-        } else {
-            return ['message' => 'Post unliked successfully.'];
+        return $liked;
+    }
+
+    private function notifyOwner(Post $post, User $user): void
+    {
+        $owner = $post->user;
+
+        $alreadyNotified = $owner->notifications()
+            ->where('type', 'Like')
+            ->where('data->user_id', $user->id)
+            ->where('data->post_id', $post->id)
+            ->exists();
+
+        if (!$alreadyNotified) {
+            $owner->notify(new NewLikeNotification($user, $post));
         }
     }
 }
