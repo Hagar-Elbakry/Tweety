@@ -24,6 +24,8 @@ class PostResource extends JsonResource
             'bookmarks_count' => $this->whenCounted('bookmarks'),
             'comments_count' => $this->whenCounted('comments'),
             'reposts_count' => $this->whenCounted('reposts'),
+            'is_liked' => $this->whenHas('is_liked', fn($liked) => (bool) $liked),
+            'is_bookmarked' => $this->whenHas('is_bookmarked', fn($bookmarked) => (bool) $bookmarked),
             'created_at' => $this->created_at->toIsoString(),
             'updated_at' => $this->updated_at->toIsoString(),
             'user' => $this->whenLoaded('user', fn() => new UserSimpleResource($this->user)),
