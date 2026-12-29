@@ -26,7 +26,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         [EmailVerificationController::class, 'resend'])->middleware('throttle:otp-resend')->name('auth.email.resend');
     Route::post('/logout', [AuthenticatedUserController::class, 'logout'])->name('auth.logout');
 
-    Route::apiResource('posts', PostController::class)->except(['index', 'show']);
+    Route::apiResource('posts', PostController::class)->except(['index']);
     Route::get('/profile/me', [ProfileController::class, 'me'])->name('profile.me');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
