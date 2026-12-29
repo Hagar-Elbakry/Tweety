@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Policies\PostPolicy;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,24 @@ class Post extends Model
 
     public function reposts(): HasMany
     {
-        return  $this->hasMany(PostRepost::class);
+        return $this->hasMany(PostRepost::class);
+    }
+
+    public function scopeWithViewerState(Builder $query, User $viewer): void
+    {
+        $query->withExists(self::viewerStateConstraints($viewer));
+    }
+
+    private static function viewerStateConstraints(User $viewer): array
+    {
+        return [
+            'likes as is_liked' => fn($query) => $query->where('user_id', $viewer->id),
+            'bookmarks as is_bookmarked' => fn($query) => $query->where('user_id', $viewer->id),
+        ];
+    }
+
+    public function loadViewerState(User $viewer): static
+    {
+        return $this->loadExists(self::viewerStateConstraints($viewer));
     }
 }
