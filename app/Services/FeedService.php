@@ -17,6 +17,7 @@ class FeedService
 
         $posts = Post::whereIn('user_id', $userIds)
             ->withCount(Post::COUNTED_RELATIONS)
+            ->withViewerState($user)
             ->with('user')
             ->get()
             ->map(fn($post) => [
@@ -28,7 +29,10 @@ class FeedService
         $reposts = PostRepost::whereIn('user_id', $userIds)
             ->with([
                 'user',
-                'post' => fn($query) => $query->withCount(Post::COUNTED_RELATIONS)->with('user'),
+                'post' => fn($query) => $query
+                    ->withCount(Post::COUNTED_RELATIONS)
+                    ->withViewerState($user)
+                    ->with('user'),
             ])
             ->get()
             ->map(fn($repost) => [
