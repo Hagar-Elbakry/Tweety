@@ -20,7 +20,8 @@ class NewLikeNotification extends Notification implements ShouldBroadcast
     public function __construct(
         protected User $user,
         protected Post $post
-    ) {}
+    ) {
+    }
 
     /**
      * Get the notification's delivery channels.
@@ -37,6 +38,11 @@ class NewLikeNotification extends Notification implements ShouldBroadcast
         return 'Like';
     }
 
+    public function toBroadcast(object $notifiable): BroadcastMessage
+    {
+        return new BroadcastMessage($this->toArray($notifiable));
+    }
+
     /**
      * Get the array representation of the notification.
      *
@@ -48,22 +54,11 @@ class NewLikeNotification extends Notification implements ShouldBroadcast
             'user_id' => $this->user->id,
             'user_name' => $this->user->name,
             'user_username' => $this->user->username,
-            'user_avatar' => $this->user->avatar,
+            'user_avatar' => $this->user->avatar_url,
+            'post_id' => $this->post->id,
             'post' => $this->post->body,
             'message' => 'liked your post',
         ];
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage([
-            'user_id' => $this->user->id,
-            'user_name' => $this->user->name,
-            'user_username' => $this->user->username,
-            'user_avatar' => $this->user->avatar,
-            'post' => $this->post->body,
-            'message' => 'liked your post',
-        ]);
     }
 
     public function broadcastOn(): PrivateChannel
