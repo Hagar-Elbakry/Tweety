@@ -31,7 +31,9 @@ class PostService
 
     private function withResourceData(Post $post): Post
     {
-        return $post->load('user')->loadCount(Post::COUNTED_RELATIONS);
+        $post->load('user')->loadCount(Post::COUNTED_RELATIONS);
+
+        return $post->loadViewerState($post->user);
     }
 
     public function update(array $data, Post $post): Post
